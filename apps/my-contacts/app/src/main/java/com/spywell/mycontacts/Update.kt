@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -285,6 +286,10 @@ internal fun UpdateScreen(c: UpdateController) {
         val ctx = LocalContext.current
         val scope = rememberCoroutineScope()
         BackHandler { }
+        // The update starts by itself: download, then the installer opens. Only the system's own "Install" tap is left.
+        LaunchedEffect(info.version) {
+            if (c.downloaded == null && !c.downloading) c.download(ctx)
+        }
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
                 Modifier.fillMaxSize().padding(32.dp),
@@ -314,7 +319,7 @@ internal fun UpdateScreen(c: UpdateController) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Naya version v${info.version} aa gaya hai (aapke paas v${BuildConfig.VERSION_NAME} hai). " +
-                        "App aage chalane ke liye update karna hoga. Aapke contacts safe rahenge.",
+                        "Update apne aap download ho raha hai, phir Install dabana hai. Aapke contacts safe rahenge.",
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -339,7 +344,7 @@ internal fun UpdateScreen(c: UpdateController) {
                     Button(
                         onClick = { scope.launch { c.download(ctx) } },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Update karo$mb") }
+                    ) { Text("Dobara try karo$mb") }
                 }
                 c.error?.let {
                     Spacer(Modifier.height(8.dp))
