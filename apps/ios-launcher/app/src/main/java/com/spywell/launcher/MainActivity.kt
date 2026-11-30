@@ -125,6 +125,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        AutoUpdate.maybeCheck(applicationContext)
         PhoneWidgets.start()
     }
 

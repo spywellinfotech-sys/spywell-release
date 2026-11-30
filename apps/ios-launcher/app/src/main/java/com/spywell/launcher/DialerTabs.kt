@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -284,7 +285,7 @@ fun ContactsTab(st: DState, onOpen: (String, DContact?) -> Unit, askPerms: () ->
                     Modifier.fillMaxHeight().width(26.dp).padding(vertical = 4.dp)
                         .onSizeChangedCompat { h = it }
                         .pointerInput(letters) { detectVerticalDragGestures(onDragStart = { jump(it.y) }) { c, _ -> jump(c.position.y) } }
-                        .pointerInput(letters) { androidx.compose.foundation.gestures.detectTapGestures { jump(it.y) } },
+                        .pointerInput(letters) { detectTapGestures { jump(it.y) } },
                     verticalArrangement = Arrangement.SpaceEvenly,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) { letters.forEach { Text(it.toString(), color = DT.red, fontSize = 10.sp, fontWeight = FontWeight.Bold) } }

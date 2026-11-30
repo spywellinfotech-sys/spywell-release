@@ -13,6 +13,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.CallLog
+import android.provider.CallLog.Calls
+import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
@@ -171,11 +173,10 @@ object ContactsRepo {
         }
         val map = LinkedHashMap<Long, B>()
         try {
-            val P = ContactsContract.CommonDataKinds.Phone
             ctx.contentResolver.query(
-                P.CONTENT_URI,
-                arrayOf(P.CONTACT_ID, P.LOOKUP_KEY, P.DISPLAY_NAME, P.NUMBER, P.PHOTO_THUMBNAIL_URI, P.STARRED),
-                null, null, "${P.DISPLAY_NAME} COLLATE NOCASE ASC",
+                Phone.CONTENT_URI,
+                arrayOf(Phone.CONTACT_ID, Phone.LOOKUP_KEY, Phone.DISPLAY_NAME, Phone.NUMBER, Phone.PHOTO_THUMBNAIL_URI, Phone.STARRED),
+                null, null, "${Phone.DISPLAY_NAME} COLLATE NOCASE ASC",
             )?.use { c ->
                 while (c.moveToNext()) {
                     val id = c.getLong(0)
@@ -306,11 +307,10 @@ object CallLogRepo {
         val sims = Sims.accounts(ctx)
         val out = ArrayList<DCall>()
         try {
-            val C = CallLog.Calls
             ctx.contentResolver.query(
-                C.CONTENT_URI,
-                arrayOf(C._ID, C.NUMBER, C.TYPE, C.DATE, C.DURATION, C.CACHED_NAME, C.PHONE_ACCOUNT_ID),
-                null, null, "${C.DATE} DESC",
+                Calls.CONTENT_URI,
+                arrayOf(Calls._ID, Calls.NUMBER, Calls.TYPE, Calls.DATE, Calls.DURATION, Calls.CACHED_NAME, Calls.PHONE_ACCOUNT_ID),
+                null, null, "${Calls.DATE} DESC",
             )?.use { c ->
                 while (c.moveToNext() && out.size < limit) {
                     val accId = c.getString(6)

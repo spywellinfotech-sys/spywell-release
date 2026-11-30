@@ -154,6 +154,13 @@ fun SettingsPanel(
             ) {
                 SectionTitle("Parental control")
                 KidSettingsRow(onKidMode)
+                SectionTitle("Updates")
+                var autoUp by remember { mutableStateOf(AutoUpdate.enabled(ctx)) }
+                ToggleRow("Update RedLine automatically", autoUp) {
+                    autoUp = it
+                    AutoUpdate.setEnabled(ctx, it)
+                }
+                ChipRow(listOf("Check for update now"), -1) { AutoUpdate.check(ctx, true) }
                 SectionTitle("Layout")
                 ToggleRow("Simple: tiles + app drawer", settings.simpleMode) {
                     settings.simpleMode = it

@@ -10,6 +10,7 @@ import android.telecom.CallAudioState
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,7 +62,7 @@ class InCallActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         DSet.init(applicationContext)
         AppTheme.apply(this, AppTheme.savedMode(this))
-        androidx.activity.enableEdgeToEdge(
+        enableEdgeToEdge(
             statusBarStyle = if (DT.dark) androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
             else androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             navigationBarStyle = if (DT.dark) androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)

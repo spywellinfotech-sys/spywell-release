@@ -440,6 +440,11 @@ fun SettingsScreen(isDefault: Boolean, askRole: () -> Unit, onBlocked: () -> Uni
             DlButton("Clear recent searches", false, { DSet.clearSearches(); Toast.makeText(ctx, "Cleared", Toast.LENGTH_SHORT).show() }, Modifier.fillMaxWidth())
             Text("Contacts, call log and follow-ups stay on this phone. RedLine Phone does not upload anything and does not record calls.", color = DT.sub, fontSize = 12.sp)
 
+            DlSection("Updates")
+            var auto by remember { mutableStateOf(AutoUpdate.enabled(ctx)) }
+            DlToggle("Update RedLine automatically", auto) { auto = it; AutoUpdate.setEnabled(ctx, it) }
+            DlButton("Check for update now", false, { AutoUpdate.check(ctx, manual = true) }, Modifier.fillMaxWidth())
+
             DlSection("About")
             Text("RedLine Phone v${BuildConfig.VERSION_NAME}\nDeveloped by SpyWell InfoTech", color = DT.text, fontSize = 14.sp)
         }
