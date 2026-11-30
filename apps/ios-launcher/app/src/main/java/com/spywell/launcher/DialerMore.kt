@@ -403,8 +403,13 @@ fun SettingsScreen(isDefault: Boolean, askRole: () -> Unit, onBlocked: () -> Uni
                 Text(if (isDefault) "RedLine Phone is your default phone app ✓" else "RedLine Phone is not the default phone app yet. Incoming-call screen, call blocking and deleting call records need it.", color = DT.text, fontSize = 14.sp)
                 if (!isDefault) {
                     DlButton("Make default", true, askRole, Modifier.fillMaxWidth())
+                    Text("If Android says \"App was denied access\" (restricted settings): tap the button below, then the ⋮ menu at the top right, then \"Allow restricted settings\". Come back and tap Make default again.", color = DT.deep, fontSize = 13.sp)
+                    DlButton("Open RedLine App info", false, {
+                        try {
+                            ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        } catch (e: Exception) {}
+                    }, Modifier.fillMaxWidth())
                     DlButton("Open Default apps settings", false, { Dial.openDefaultAppsSettings(ctx) }, Modifier.fillMaxWidth())
-                    Text("If it does not set: Settings > Apps > Default apps > Phone app > RedLine.", color = DT.sub, fontSize = 12.sp)
                 }
             }
 
