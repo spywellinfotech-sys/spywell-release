@@ -114,8 +114,10 @@ class DState {
 
     suspend fun reload(ctx: android.content.Context) {
         val c = ContactsRepo.load(ctx)
-        val l = CallLogRepo.load(ctx)
         contacts = c
+        // newest calls first so the screen opens fast, then the whole call log (all years)
+        if (calls.isEmpty()) calls = CallLogRepo.load(ctx, 300)
+        val l = CallLogRepo.load(ctx)
         calls = l
         val m = HashMap<String, DContact>()
         c.forEach { ct -> ct.numbers.forEach { n -> val k = nkey(n); if (k.isNotEmpty()) m.putIfAbsent(k, ct) } }

@@ -337,7 +337,7 @@ data class DCall(
 )
 
 object CallLogRepo {
-    suspend fun load(ctx: Context, limit: Int = 1500): List<DCall> = withContext(Dispatchers.IO) {
+    suspend fun load(ctx: Context, limit: Int = Int.MAX_VALUE): List<DCall> = withContext(Dispatchers.IO) {
         if (!DPerm.callLog(ctx)) return@withContext emptyList()
         val sims = Sims.accounts(ctx)
         val out = ArrayList<DCall>()
