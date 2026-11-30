@@ -205,7 +205,7 @@ private fun letterOf(n: String): Char {
 }
 
 @Composable
-fun ContactsTab(st: DState, onOpen: (String, DContact?) -> Unit, askPerms: () -> Unit, onSettings: () -> Unit) {
+fun ContactsTab(st: DState, onOpen: (String, DContact?) -> Unit, askPerms: () -> Unit, onDups: () -> Unit, onSettings: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var q by remember { mutableStateOf("") }
@@ -244,8 +244,8 @@ fun ContactsTab(st: DState, onOpen: (String, DContact?) -> Unit, askPerms: () ->
         }
         if (dups.isNotEmpty()) {
             Text(
-                "${dups.size} duplicate group(s) found · tap to review", color = DT.deep, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).clickable { showDup = true },
+                "${dups.size} duplicate group(s) found · tap to merge or delete", color = DT.deep, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).clickable { onDups() },
             )
         }
 

@@ -220,6 +220,41 @@ object ContactsRepo {
         false
     }
 
+    private fun rawIds(ctx: Context, contactId: Long): List<Long> {
+        val out = ArrayList<Long>()
+        try {
+            ctx.contentResolver.query(
+                ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID),
+                "${ContactsContract.RawContacts.CONTACT_ID}=? AND ${ContactsContract.RawContacts.DELETED}=0",
+                arrayOf(contactId.toString()), null,
+            )?.use { while (it.moveToNext()) out.add(it.getLong(0)) }
+        } catch (e: Exception) {
+        }
+        return out
+    }
+
+    /** Joins the contacts into one (Android keeps every number / detail). Returns true when something was joined. */
+    fun merge(ctx: Context, list: List<DContact>): Boolean = try {
+        val raws = list.flatMap { rawIds(ctx, it.id) }.distinct()
+        if (raws.size < 2) false
+        else {
+            val ops = ArrayList<android.content.ContentProviderOperation>()
+            for (i in 1 until raws.size) {
+                ops.add(
+                    android.content.ContentProviderOperation.newUpdate(ContactsContract.AggregationExceptions.CONTENT_URI)
+                        .withValue(ContactsContract.AggregationExceptions.TYPE, ContactsContract.AggregationExceptions.TYPE_KEEP_TOGETHER)
+                        .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID1, raws[0])
+                        .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID2, raws[i])
+                        .build()
+                )
+            }
+            ctx.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+            true
+        }
+    } catch (e: Exception) {
+        false
+    }
+
     fun editIntent(c: DContact): Intent =
         Intent(Intent.ACTION_EDIT, ContactsContract.Contacts.getLookupUri(c.id, c.lookup))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

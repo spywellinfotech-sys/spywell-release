@@ -131,6 +131,7 @@ sealed class DScr {
     class Detail(val number: String, val contact: DContact?) : DScr()
     object Settings : DScr()
     object BlockedList : DScr()
+    object Dups : DScr()
 }
 
 @Composable
@@ -158,13 +159,14 @@ fun DialerRoot(
             is DScr.Detail -> DetailScreen(s.number, s.contact, st, work, onBack = { scr = DScr.Main }, onOpen = { n, c -> scr = DScr.Detail(n, c) }, askPerms)
             DScr.Settings -> SettingsScreen(defaultDialer, askRole, onBlocked = { scr = DScr.BlockedList }, onBack = { scr = DScr.Main })
             DScr.BlockedList -> BlockedScreen(onBack = { scr = DScr.Settings })
+            DScr.Dups -> DuplicatesScreen(st, onBack = { scr = DScr.Main })
             DScr.Main -> Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Box(Modifier.weight(1f)) {
                     val open = { n: String, c: DContact? -> scr = DScr.Detail(n, c) }
                     when (tab) {
                         0 -> FavoritesTab(st, open, askPerms) { scr = DScr.Settings }
                         1 -> RecentsTab(st, work, open, askPerms) { scr = DScr.Settings }
-                        2 -> ContactsTab(st, open, askPerms) { scr = DScr.Settings }
+                        2 -> ContactsTab(st, open, askPerms, onDups = { scr = DScr.Dups }) { scr = DScr.Settings }
                         3 -> KeypadTab(st, startNumber, open) { scr = DScr.Settings }
                         else -> FollowTab(st, work, resumeTick, open) { scr = DScr.Settings }
                     }
