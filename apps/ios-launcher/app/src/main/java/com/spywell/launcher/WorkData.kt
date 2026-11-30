@@ -219,17 +219,9 @@ class WWorkStore(context: Context) {
         persist()
     }
 
-    fun tasksFor(c: Contact): List<WTask> = tasks.filter { t ->
-        sameWho(c.id, c.phone, t.contactId, t.phone) || sameWho(c.id, c.phone2, t.contactId, t.phone)
-    }
-
     fun logsFor(contactId: String, phone: String): List<WLog> =
         logs.filter { sameWho(contactId, phone, it.contactId, it.phone) }.sortedByDescending { it.at }
-
-    fun logsFor(c: Contact): List<WLog> =
-        logs.filter { l ->
-            sameWho(c.id, c.phone, l.contactId, l.phone) || sameWho(c.id, c.phone2, l.contactId, l.phone)
-        }.sortedByDescending { it.at }
+}
 }
 
 
