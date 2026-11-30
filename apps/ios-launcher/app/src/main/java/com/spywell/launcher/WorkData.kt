@@ -222,7 +222,6 @@ class WWorkStore(context: Context) {
     fun logsFor(contactId: String, phone: String): List<WLog> =
         logs.filter { sameWho(contactId, phone, it.contactId, it.phone) }.sortedByDescending { it.at }
 }
-}
 
 
 /**
