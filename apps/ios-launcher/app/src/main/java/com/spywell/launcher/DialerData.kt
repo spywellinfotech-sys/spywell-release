@@ -410,6 +410,24 @@ object Dial {
         false
     }
 
+    /** Why the system will not offer the phone-app role (null = it should be offered). */
+    fun roleProblem(ctx: Context): String? {
+        if (!ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) return "This device has no calling (SIM / telephony) support, so Android does not allow a phone app here."
+        return try {
+            if (Build.VERSION.SDK_INT >= 29 && !ctx.getSystemService(RoleManager::class.java).isRoleAvailable(RoleManager.ROLE_DIALER))
+                "Android says the phone-app role is not available on this phone."
+            else null
+        } catch (e: Exception) { null }
+    }
+
+    fun openDefaultAppsSettings(ctx: Context) {
+        try {
+            ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            try { ctx.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) {}
+        }
+    }
+
     fun roleIntent(ctx: Context): Intent? = try {
         if (Build.VERSION.SDK_INT >= 29) {
             val rm = ctx.getSystemService(RoleManager::class.java)

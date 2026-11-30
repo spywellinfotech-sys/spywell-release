@@ -401,7 +401,11 @@ fun SettingsScreen(isDefault: Boolean, askRole: () -> Unit, onBlocked: () -> Uni
             DlSection("Default phone app")
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(DT.card).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (isDefault) "RedLine Phone is your default phone app ✓" else "RedLine Phone is not the default phone app yet. Incoming-call screen, call blocking and deleting call records need it.", color = DT.text, fontSize = 14.sp)
-                if (!isDefault) DlButton("Make default", true, askRole)
+                if (!isDefault) {
+                    DlButton("Make default", true, askRole, Modifier.fillMaxWidth())
+                    DlButton("Open Default apps settings", false, { Dial.openDefaultAppsSettings(ctx) }, Modifier.fillMaxWidth())
+                    Text("If it does not set: Settings > Apps > Default apps > Phone app > RedLine.", color = DT.sub, fontSize = 12.sp)
+                }
             }
 
             DlSection("Theme (launcher + dialer)")

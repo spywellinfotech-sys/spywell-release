@@ -45,7 +45,12 @@ class DialerActivity : ComponentActivity() {
     private val state = DState()
 
     private val permLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permTick++ }
-    private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { permTick++ }
+    private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        permTick++
+        if (!Dial.isDefaultDialer(this)) {
+            android.widget.Toast.makeText(this, "Not set yet. Open Settings > Apps > Default apps > Phone app and choose RedLine.", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,7 +70,16 @@ class DialerActivity : ComponentActivity() {
                 st = state, work = work, tab = tab, onTab = { tab = it },
                 startNumber = startNumber, permTick = permTick, resumeTick = resumeTick,
                 askPerms = { permLauncher.launch(DPerm.all()) },
-                askRole = { Dial.roleIntent(this)?.let { roleLauncher.launch(it) } },
+                askRole = {
+                    val problem = Dial.roleProblem(this)
+                    val i = if (problem == null) Dial.roleIntent(this) else null
+                    if (i == null) {
+                        android.widget.Toast.makeText(this, problem ?: "Choose RedLine under Phone app in Default apps.", android.widget.Toast.LENGTH_LONG).show()
+                        if (problem == null) Dial.openDefaultAppsSettings(this)
+                    } else {
+                        try { roleLauncher.launch(i) } catch (e: Exception) { Dial.openDefaultAppsSettings(this) }
+                    }
+                },
             )
         }
     }
