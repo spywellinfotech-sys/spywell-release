@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- red outline tile -->
+    <path android:strokeColor="#E53935" android:strokeWidth="4.5" android:fillColor="#00000000"
+        android:pathData="M42,24 H66 A18,18 0 0 1 84,42 V66 A18,18 0 0 1 66,84 H42 A18,18 0 0 1 24,66 V42 A18,18 0 0 1 42,24 Z" />
+    <!-- R -->
+    <path android:strokeColor="#E53935" android:strokeWidth="6" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M44,66 V40 H54 A8.5,8.5 0 0 1 54,57 H44 M54,57 L63,66" />
+    <!-- the red line -->
+    <path android:strokeColor="#111111" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M40,74 H68" />
+</vector>
