@@ -1,6 +1,7 @@
 package com.spywell.launcher
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -154,6 +155,14 @@ fun SettingsPanel(
             ) {
                 SectionTitle("Parental control")
                 KidSettingsRow(onKidMode)
+                SectionTitle("Screen saver")
+                ChipRow(listOf("Choose RedLine Clock screen saver"), -1) {
+                    try {
+                        ctx.startActivity(Intent(android.provider.Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (e: Exception) {
+                        try { ctx.startActivity(Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (x: Exception) {}
+                    }
+                }
                 SectionTitle("Updates")
                 var autoUp by remember { mutableStateOf(AutoUpdate.enabled(ctx)) }
                 ToggleRow("Update RedLine automatically", autoUp) {
