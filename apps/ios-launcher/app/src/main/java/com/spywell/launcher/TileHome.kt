@@ -107,6 +107,7 @@ private class TileEnv(
     val freeGb: Double,
     val usedFrac: Float,
     val appsForTile: List<AppEntry>,
+    val allApps: List<AppEntry>,
     val toggleTorch: () -> Unit,
     val toggleRing: () -> Unit,
 )
@@ -190,6 +191,31 @@ private fun TileContent(
     val ctx = LocalContext.current
     val big = item.size.rows >= 2
     val wide = item.size.cols >= 4
+    if (item.type.startsWith("app:")) {
+        val k = item.type.removePrefix("app:")
+        val app = env.allApps.firstOrNull { it.key == k }
+        if (app == null) {
+            TileBox(modifier, false, enabled, null, onLong) { TileTitle("App removed") }
+        } else if (item.size == TileSize.S) {
+            Box(
+                modifier
+                    .clip(LocalIconShape.current)
+                    .then(if (enabled) Modifier.combinedClickable(onClick = { launchApp(ctx, app) }, onLongClick = onLong) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(bitmap = app.icon, contentDescription = app.label, modifier = Modifier.fillMaxSize().padding(6.dp).clip(LocalIconShape.current))
+            }
+        } else {
+            TileBox(modifier, false, enabled, { launchApp(ctx, app) }, onLong) {
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Image(bitmap = app.icon, contentDescription = app.label, modifier = Modifier.size(44.dp).clip(LocalIconShape.current))
+                    Spacer(Modifier.width(10.dp))
+                    Text(app.label, color = Th.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                }
+            }
+        }
+        return
+    }
     when (item.type) {
         "clock" -> {
             val timeFmt = remember { SimpleDateFormat("hh:mm", Locale.getDefault()) }
@@ -671,6 +697,7 @@ fun TileHome(
         freeGb = storage.second / 1_073_741_824.0,
         usedFrac = usedFrac,
         appsForTile = appsForTile,
+        allApps = state.apps,
         toggleTorch = {
             if (torchId != null) {
                 try {
@@ -920,6 +947,29 @@ fun TileHome(
                                     }
                                     .padding(horizontal = 14.dp, vertical = 14.dp),
                             )
+                        }
+                        item(key = "h_apps") {
+                            Text("APPS (put an app on this screen)", color = Th.overlayHeader, fontSize = 12.sp, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp))
+                        }
+                        items(state.apps, key = { "a_" + it.key }) { app ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Th.row)
+                                    .clickable {
+                                        val pg = (pagerState.currentPage - 1).coerceIn(-1, layout.pages.size - 1)
+                                        layout.addApp(pg, app.key)
+                                        showPicker = false
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Image(bitmap = app.icon, contentDescription = null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)))
+                                Spacer(Modifier.width(12.dp))
+                                Text(app.label, color = Th.overlayText, fontSize = 16.sp)
+                            }
                         }
                         item(key = "h_widgets") {
                             Text(

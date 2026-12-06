@@ -43,7 +43,9 @@ object TileCatalog {
         TileDef("allapps", "All apps", listOf(TileSize.M, TileSize.W)),
     )
 
-    fun def(type: String): TileDef? = defs.firstOrNull { it.type == type }
+    fun def(type: String): TileDef? =
+        defs.firstOrNull { it.type == type }
+            ?: if (type.startsWith("app:")) TileDef(type, "App", listOf(TileSize.S, TileSize.M)) else null
 }
 
 data class Placement(val item: TileItem, val col: Int, val row: Int)
@@ -101,6 +103,12 @@ class TileLayout(ctx: Context) {
     fun add(page: Int, type: String) {
         val l = list(page) ?: return
         l.add(mk(type))
+        save()
+    }
+
+    fun addApp(page: Int, appKey: String) {
+        val l = list(page) ?: return
+        l.add(mk("app:$appKey", TileSize.S))
         save()
     }
 
