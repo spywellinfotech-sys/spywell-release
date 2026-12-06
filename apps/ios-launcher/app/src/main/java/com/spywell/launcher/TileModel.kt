@@ -38,6 +38,7 @@ object TileCatalog {
         TileDef("calc", "Calculator", listOf(TileSize.M, TileSize.S)),
         TileDef("phone", "Phone", listOf(TileSize.M, TileSize.S)),
         TileDef("cleaner", "Cleaner", listOf(TileSize.M, TileSize.S)),
+        TileDef("livecard", "LiveCard", listOf(TileSize.M, TileSize.S)),
         TileDef("control", "Control Centre", listOf(TileSize.M, TileSize.S)),
         TileDef("groups", "Groups", listOf(TileSize.M, TileSize.W)),
         TileDef("allapps", "All apps", listOf(TileSize.M, TileSize.W)),

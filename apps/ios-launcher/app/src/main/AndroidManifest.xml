@@ -146,6 +146,13 @@
 
         <!-- RedLine Cleaner -->
         <activity
+            android:name=".LiveCardActivity"
+            android:exported="false"
+            android:label="LiveCard"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
             android:name=".CleanerActivity"
             android:exported="false"
             android:label="RedLine Cleaner"

@@ -314,6 +314,9 @@ private fun TileContent(
         "cleaner" -> InfoTile(modifier, "Cleaner", "Free up space", false, enabled, onLong) {
             startSafe(ctx, Intent(ctx, CleanerActivity::class.java))
         }
+        "livecard" -> InfoTile(modifier, "LiveCard", "Visiting card", false, enabled, onLong) {
+            startSafe(ctx, Intent(ctx, LiveCardActivity::class.java))
+        }
         "control" -> InfoTile(modifier, "Control", "Control Centre", false, enabled, onLong, acts.onControl)
         "groups" -> InfoTile(modifier, "Apps", "GROUPS", false, enabled, onLong, acts.onGroups)
         "allapps" -> InfoTile(modifier, "Apps", "ALL APPS", true, enabled, onLong, acts.onAll)
