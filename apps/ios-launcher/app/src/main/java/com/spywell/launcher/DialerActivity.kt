@@ -134,6 +134,7 @@ sealed class DScr {
     object Settings : DScr()
     object BlockedList : DScr()
     object Dups : DScr()
+    object Recordings : DScr()
 }
 
 @Composable
@@ -159,8 +160,9 @@ fun DialerRoot(
         }
         when (val s = scr) {
             is DScr.Detail -> DetailScreen(s.number, s.contact, st, work, onBack = { scr = DScr.Main }, onOpen = { n, c -> scr = DScr.Detail(n, c) }, askPerms)
-            DScr.Settings -> SettingsScreen(defaultDialer, askRole, onBlocked = { scr = DScr.BlockedList }, onBack = { scr = DScr.Main })
+            DScr.Settings -> SettingsScreen(defaultDialer, askRole, onBlocked = { scr = DScr.BlockedList }, onRecordings = { scr = DScr.Recordings }, onBack = { scr = DScr.Main })
             DScr.BlockedList -> BlockedScreen(onBack = { scr = DScr.Settings })
+            DScr.Recordings -> RecordingsScreen(onBack = { scr = DScr.Settings })
             DScr.Dups -> DuplicatesScreen(st, onBack = { scr = DScr.Main })
             DScr.Main -> Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Box(Modifier.weight(1f)) {

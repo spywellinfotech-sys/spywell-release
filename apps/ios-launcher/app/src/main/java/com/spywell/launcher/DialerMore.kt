@@ -386,7 +386,7 @@ private fun DlToggle(label: String, value: Boolean, onChange: (Boolean) -> Unit)
 private fun DlSection(t: String) { Text(t, color = DT.red, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp)) }
 
 @Composable
-fun SettingsScreen(isDefault: Boolean, askRole: () -> Unit, onBlocked: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(isDefault: Boolean, askRole: () -> Unit, onBlocked: () -> Unit, onRecordings: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val sims = remember { Sims.accounts(ctx) }
     var tick by remember { mutableIntStateOf(0) }
@@ -443,11 +443,23 @@ fun SettingsScreen(isDefault: Boolean, askRole: () -> Unit, onBlocked: () -> Uni
                 }
             } else Text("Only one SIM found (or Phone permission is off).", color = DT.sub, fontSize = 13.sp)
 
+            DlSection("Call recording")
+            val micAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+                if (ok) { DSet.autoRecord = true; DSet.save() } else Toast.makeText(ctx, "Microphone permission needed", Toast.LENGTH_SHORT).show()
+            }
+            DlToggle("Record all calls automatically", DSet.autoRecord) {
+                if (!it) { DSet.autoRecord = false; DSet.save() }
+                else if (CallRecorder.hasPermission(ctx)) { DSet.autoRecord = true; DSet.save() }
+                else micAsk.launch(android.Manifest.permission.RECORD_AUDIO)
+            }
+            DlButton("Call recordings (${CallRecorder.files(ctx).size})", false, onRecordings, Modifier.fillMaxWidth())
+            Text("Android may record only your own voice unless the call is on speaker. Recordings stay on this phone.", color = DT.sub, fontSize = 12.sp)
+
             DlSection("Blocking & privacy")
             DlButton("Blocked numbers (${Blocked.list.size})", false, onBlocked, Modifier.fillMaxWidth())
             DlToggle("Block private / unknown numbers", DSet.blockPrivate) { DSet.blockPrivate = it; DSet.save() }
             DlButton("Clear recent searches", false, { DSet.clearSearches(); Toast.makeText(ctx, "Cleared", Toast.LENGTH_SHORT).show() }, Modifier.fillMaxWidth())
-            Text("Contacts, call log and follow-ups stay on this phone. RedLine Phone does not upload anything and does not record calls.", color = DT.sub, fontSize = 12.sp)
+            Text("Contacts, call log and follow-ups stay on this phone. RedLine Phone does not upload anything.", color = DT.sub, fontSize = 12.sp)
 
             DlSection("Updates")
             var auto by remember { mutableStateOf(AutoUpdate.enabled(ctx)) }

@@ -62,6 +62,7 @@ object DSet {
     var showDuration by mutableStateOf(true)
     var defaultSim by mutableIntStateOf(-1)    // -1 = ask every time, else SIM index
     var blockPrivate by mutableStateOf(false)
+    var autoRecord by mutableStateOf(false)
     val recentSearches = mutableStateListOf<String>()
 
     fun init(ctx: Context) {
@@ -77,6 +78,7 @@ object DSet {
         showDuration = p.getBoolean("showDuration", true)
         defaultSim = p.getInt("defaultSim", -1)
         blockPrivate = p.getBoolean("blockPrivate", false)
+        autoRecord = p.getBoolean("autoRecord", false)
         recentSearches.clear()
         recentSearches.addAll((p.getString("searches", "") ?: "").split("\n").filter { it.isNotBlank() })
         Blocked.load(p)
@@ -87,7 +89,7 @@ object DSet {
             ?.putInt("theme", theme)?.putBoolean("sound", dialSound)?.putBoolean("vibrate", vibrate)
             ?.putBoolean("sortLast", sortLast)?.putBoolean("showNumbers", showNumbers)
             ?.putBoolean("showSim", showSim)?.putBoolean("showDuration", showDuration)
-            ?.putInt("defaultSim", defaultSim)?.putBoolean("blockPrivate", blockPrivate)
+            ?.putInt("defaultSim", defaultSim)?.putBoolean("blockPrivate", blockPrivate)?.putBoolean("autoRecord", autoRecord)
             ?.putString("searches", recentSearches.joinToString("\n"))
             ?.apply()
     }

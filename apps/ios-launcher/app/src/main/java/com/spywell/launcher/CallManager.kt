@@ -30,7 +30,10 @@ object CallManager {
     private val handler = Handler(Looper.getMainLooper())
 
     private val cb = object : Call.Callback() {
-        override fun onStateChanged(call: Call, state: Int) { tick++; service?.refreshNotification() }
+        override fun onStateChanged(call: Call, state: Int) {
+            tick++; service?.refreshNotification()
+            if (state == Call.STATE_ACTIVE && DSet.autoRecord) service?.let { CallRecorder.start(it, numberOf(call)) }
+        }
         override fun onDetailsChanged(call: Call, details: Call.Details) { tick++ }
     }
 
@@ -43,6 +46,7 @@ object CallManager {
     fun remove(call: Call) {
         call.unregisterCallback(cb)
         calls.remove(call)
+        if (calls.isEmpty()) CallRecorder.stop()
         tick++
     }
 
@@ -104,6 +108,7 @@ class CallService : InCallService() {
             return
         }
         CallManager.add(call)
+        if (!incoming && DSet.autoRecord && CallManager.stateOf(call) == Call.STATE_ACTIVE) CallRecorder.start(this, number)
         @Suppress("DEPRECATION")
         CallManager.audio = callAudioState
         refreshNotification()
