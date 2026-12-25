@@ -56,6 +56,7 @@ jobs:
         with:
           name: FollowUp-v${{ steps.ver.outputs.name }}
           path: apps/my-contacts/FollowUp-v${{ steps.ver.outputs.name }}.apk
+          retention-days: 2
 
       - name: Check for an existing release
         id: rel
